@@ -43,22 +43,26 @@ export function useAuth() {
   }
 
   async function signUp(email: string, password: string, fullName: string) {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    });
+    const { data, error } = await supabase.auth.signUp({ email, password });
     if (error) throw error;
+    if (!data.user) throw new Error('Signup failed — no user returned.');
 
-    if (data.user) {
-      await supabase.from('profiles').insert({
+    const { error: profileError } = await supabase
+      .from('profiles')
+      .insert({
         id: data.user.id,
-        email,
-        full_name: fullName,
+        email: email.trim(),
+        full_name: fullName.trim(),
         storage_used: 0,
-        storage_limit: 15 * 1024 * 1024 * 1024, // 15 GB free
+        storage_limit: 16106127360,
         plan: 'free',
+        is_admin: false,
+        acquisition_source: 'organic',
       });
+
+    if (profileError) {
+      await supabase.auth.signOut();
+      throw new Error('Account created but profile setup failed. Please try again.');
     }
   }
 
