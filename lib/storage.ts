@@ -78,7 +78,6 @@ export const StorageService = {
     channelId?: string,
     onProgress?: (progress: UploadProgress) => void
   ) {
-    const ext = fileName.split('.').pop() ?? 'bin';
     const storagePath = `${userId}/${Date.now()}_${fileName.replace(/\s/g, '_')}`;
     const category = getMimeCategory(mimeType);
 

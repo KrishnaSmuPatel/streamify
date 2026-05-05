@@ -2,9 +2,9 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   FlatList, Image, Modal, TextInput, Alert,
   ActivityIndicator, RefreshControl, Dimensions,
-  KeyboardAvoidingView, Platform, Switch,
+  KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState, useEffect, useCallback } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';

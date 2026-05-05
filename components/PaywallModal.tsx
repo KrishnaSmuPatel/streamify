@@ -1,6 +1,6 @@
 import {
   Modal, View, Text, TouchableOpacity, StyleSheet,
-  ScrollView, Platform, Dimensions,
+  ScrollView, Dimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Colors, FontSize, FontWeight, Radius, Spacing } from '../constants/theme';

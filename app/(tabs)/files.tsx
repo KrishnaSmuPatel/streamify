@@ -1,6 +1,6 @@
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  TextInput, RefreshControl, ActionSheetIOS, Platform, Alert,
+  TextInput, RefreshControl, Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState, useEffect, useCallback } from 'react';
@@ -40,8 +40,6 @@ export default function FilesScreen() {
   );
 
   const handleFileOptions = (file: typeof files[0]) => {
-    const options = ['Share', 'Download', 'Delete', 'Cancel'];
-
     Alert.alert(file.name, `${formatBytes(file.size)} · ${formatTimeAgo(file.created_at)}`, [
       {
         text: 'Share',

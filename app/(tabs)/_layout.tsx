@@ -25,12 +25,12 @@ function TabIcon({ icon, label, focused }: TabIconProps) {
 }
 
 export default function TabsLayout() {
-  const { profile, refreshProfile } = useAuth();
+  const { profile } = useAuth();
 
   const isPaidUser = profile?.plan !== 'free' && profile?.plan != null;
 
   // Acquisition source: determines if Channels tab is visible to free users
-  const { isAdDriven, loaded: sourceLoaded } = useAcquisitionSource();
+  const { isAdDriven } = useAcquisitionSource();
 
   // Usage timer: triggers paywall after 30 min of free usage
   const { showPaywall, minutesUsed, dismissPaywall } = useUsageTimer(isPaidUser);
