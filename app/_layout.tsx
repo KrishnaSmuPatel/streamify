@@ -19,7 +19,7 @@ export default function RootLayout() {
     const inAuthGroup = segments[0] === '(auth)';
     if (!session && !inAuthGroup) router.replace('/(auth)/login');
     else if (session && inAuthGroup) router.replace('/(tabs)');
-  }, [session, loading, segments]);
+  }, [session, loading, segments, router]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: Colors.bg }}>

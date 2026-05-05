@@ -45,13 +45,13 @@ export default function HomeScreen() {
         ? FeedService.getAdminPendingCount().then(setAdminPending).catch(() => {})
         : Promise.resolve(),
     ]);
-  }, [user?.id, showChannelFeed, isAdmin]);
+  }, [user?.id, showChannelFeed, isAdmin, loadFiles, refreshProfile]);
 
   useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
     Animated.timing(barAnim, { toValue: storagePercent, duration: 1000, useNativeDriver: false }).start();
-  }, [storagePercent]);
+  }, [storagePercent, barAnim]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

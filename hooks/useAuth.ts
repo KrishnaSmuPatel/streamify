@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Session, User } from '@supabase/supabase-js';
 import { supabase, Database } from '../lib/supabase';
 
@@ -9,6 +9,15 @@ export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const fetchProfile = useCallback(async function fetchProfile(userId: string) {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+    if (!error && data) setProfile(data);
+  }, []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -26,16 +35,7 @@ export function useAuth() {
     });
 
     return () => listener.subscription.unsubscribe();
-  }, []);
-
-  async function fetchProfile(userId: string) {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', userId)
-      .single();
-    if (!error && data) setProfile(data);
-  }
+  }, [fetchProfile]);
 
   async function signIn(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -66,9 +66,9 @@ export function useAuth() {
     await supabase.auth.signOut();
   }
 
-  async function refreshProfile() {
+  const refreshProfile = useCallback(async function refreshProfile() {
     if (user) await fetchProfile(user.id);
-  }
+  }, [user, fetchProfile]);
 
   const storagePercentage = profile
     ? Math.min((profile.storage_used / profile.storage_limit) * 100, 100)

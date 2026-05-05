@@ -27,7 +27,7 @@ export default function FilesScreen() {
 
   useEffect(() => {
     if (user?.id) loadFiles(activeCategory === 'all' ? undefined : activeCategory);
-  }, [user?.id, activeCategory]);
+  }, [user?.id, activeCategory, loadFiles]);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);

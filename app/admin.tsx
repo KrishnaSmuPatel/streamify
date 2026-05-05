@@ -29,7 +29,7 @@ export default function AdminScreen() {
 
   useEffect(() => {
     if (profile && !(profile as any).is_admin) { Alert.alert('Access denied'); router.back(); }
-  }, [profile]);
+  }, [profile, router]);
 
   const load = useCallback(async () => {
     try {
