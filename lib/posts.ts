@@ -44,7 +44,7 @@ export const PostService = {
   async getChannelPosts(channelId: string, userId: string): Promise<ChannelPost[]> {
     const { data: approved, error: e1 } = await supabase
       .from('channel_posts')
-      .select('*, author:profiles(id, full_name, avatar_url)')
+      .select('*, author:profiles!channel_posts_author_id_fkey(id, full_name, avatar_url)')
       .eq('channel_id', channelId)
       .eq('status', 'approved')
       .order('created_at', { ascending: false });
@@ -52,7 +52,7 @@ export const PostService = {
 
     const { data: mine, error: e2 } = await supabase
       .from('channel_posts')
-      .select('*, author:profiles(id, full_name, avatar_url)')
+      .select('*, author:profiles!channel_posts_author_id_fkey(id, full_name, avatar_url)')
       .eq('channel_id', channelId)
       .eq('author_id', userId)
       .in('status', ['pending', 'rejected'])
@@ -104,7 +104,7 @@ export const PostService = {
   async getPendingPosts(): Promise<ChannelPost[]> {
     const { data, error } = await supabase
       .from('channel_posts')
-      .select('*, author:profiles(id, full_name, avatar_url), channel:channels(name)')
+      .select('*, author:profiles!channel_posts_author_id_fkey(id, full_name, avatar_url), channel:channels(name)')
       .eq('status', 'pending')
       .order('created_at', { ascending: true });
     if (error) throw error;
@@ -170,7 +170,7 @@ export const PostService = {
         release_year: options?.releaseYear || new Date().getFullYear(),
         status: 'pending',
       })
-      .select('*, author:profiles(id, full_name, avatar_url)')
+      .select('*, author:profiles!channel_posts_author_id_fkey(id, full_name, avatar_url)')
       .single();
 
     if (error) throw error;

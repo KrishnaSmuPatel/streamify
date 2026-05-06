@@ -1,7 +1,6 @@
 import 'react-native-url-polyfill/auto';
 import { createClient } from '@supabase/supabase-js';
 import Constants from 'expo-constants';
-import { Platform } from 'react-native';
 
 // ── Credentials from environment ─────────────────────────────
 const supabaseUrl =
@@ -17,34 +16,54 @@ const supabaseAnonKey =
 // ── Storage adapter — SecureStore on native, localStorage on web ──
 // This prevents the "localStorage is not defined" crash during SSR/bundling
 const getStorageAdapter = () => {
-  // Web / server-side rendering
-  if (Platform.OS === 'web') {
+  if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
     return {
-      getItem: (key: string) => {
-        if (typeof localStorage !== 'undefined') return Promise.resolve(localStorage.getItem(key));
-        return Promise.resolve(null);
-      },
+      getItem: (key: string) => Promise.resolve(localStorage.getItem(key)),
       setItem: (key: string, value: string) => {
-        if (typeof localStorage !== 'undefined') localStorage.setItem(key, value);
+        localStorage.setItem(key, value);
         return Promise.resolve();
       },
       removeItem: (key: string) => {
-        if (typeof localStorage !== 'undefined') localStorage.removeItem(key);
+        localStorage.removeItem(key);
         return Promise.resolve();
       },
     };
   }
 
-  // Native (iOS / Android) — use SecureStore
   try {
     const SecureStore = require('expo-secure-store');
     return {
-      getItem: (key: string) => SecureStore.getItemAsync(key),
-      setItem: (key: string, value: string) => SecureStore.setItemAsync(key, value),
-      removeItem: (key: string) => SecureStore.deleteItemAsync(key),
+      getItem: async (key: string) => {
+        try {
+          return await SecureStore.getItemAsync(key);
+        } catch {
+          return null;
+        }
+      },
+      setItem: async (key: string, value: string) => {
+        try {
+          if (value && value.length > 2048) {
+            const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+            await AsyncStorage.setItem(`supabase_overflow_${key}`, value);
+          } else {
+            await SecureStore.setItemAsync(key, value);
+          }
+        } catch {
+          const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+          await AsyncStorage.setItem(`supabase_overflow_${key}`, value);
+        }
+      },
+      removeItem: async (key: string) => {
+        try {
+          await SecureStore.deleteItemAsync(key);
+        } catch {}
+        try {
+          const AsyncStorage = require('@react-native-async-storage/async-storage').default;
+          await AsyncStorage.removeItem(`supabase_overflow_${key}`);
+        } catch {}
+      },
     };
   } catch {
-    // Fallback: in-memory (won't persist, but won't crash)
     const mem: Record<string, string> = {};
     return {
       getItem: (key: string) => Promise.resolve(mem[key] ?? null),
